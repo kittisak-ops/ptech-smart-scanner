@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <?!= include_('Styles'); ?>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <main id="authView" class="auth-shell">
+    <section class="brand-panel">
+      <div class="brand-mark">P</div>
+      <p class="eyebrow">School Management Platform</p>
+      <h1>P-TECH SMART</h1>
+      <p>ระบบบริหารจัดการสถานศึกษา เชื่อมโยงครู บุคลากร และนักเรียนอย่างเป็นระบบ</p>
+    </section>
+
+    <section class="auth-card">
+      <div class="tabs">
+        <button class="tab active" data-auth-tab="login">เข้าสู่ระบบ</button>
+        <button class="tab" data-auth-tab="register">ลงทะเบียน</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <h2>ยินดีต้อนรับ</h2>
+        <label>ชื่อผู้ใช้
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>รหัสผ่าน
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary" type="submit">เข้าสู่ระบบ</button>
+        <button class="link-button" type="button" id="forgotButton">ลืมรหัสผ่าน</button>
+      </form>
+
+      <form id="registerForm" class="form-stack hidden">
+        <h2>ลงทะเบียนผู้ใช้งานใหม่</h2>
+        <div class="grid-2">
+          <label>ประเภทผู้ใช้
+            <select name="role" id="registerRole" required>
+              <option value="STUDENT">นักเรียน นักศึกษา</option>
+              <option value="TEACHER">ครู</option>
+              <option value="STAFF">บุคลากรทางการศึกษา</option>
+            </select>
+          </label>
+          <label>รหัสประจำตัว
+            <input name="personalCode" required>
+          </label>
+          <label>คำนำหน้า
+            <input name="prefix">
+          </label>
+          <label>ชื่อ
+            <input name="firstName" required>
+          </label>
+          <label>นามสกุล
+            <input name="lastName" required>
+          </label>
+          <label>อีเมล
+            <input name="email" type="email" required>
+          </label>
+          <label>แผนกวิชา
+            <select name="departmentCode" id="departmentSelect"></select>
+          </label>
+          <label class="student-only">ระดับชั้น
+            <select name="levelCode" id="levelSelect"></select>
+          </label>
+          <label class="staff-only hidden">ตำแหน่ง
+            <input name="position">
+          </label>
+          <label>Username
+            <input name="username" autocomplete="username" required>
+          </label>
+          <label>รหัสผ่าน
+            <input name="password" type="password" minlength="4" required>
+          </label>
+        </div>
+        <button class="primary" type="submit">ส่งคำขอลงทะเบียน</button>
+        <p class="form-note">บัญชีจะใช้งานได้หลัง Admin ตรวจสอบและอนุมัติ</p>
+      </form>
+
+      <form id="resetForm" class="form-stack hidden">
+        <h2>ตั้งรหัสผ่านใหม่</h2>
+        <label>รหัสผ่านใหม่
+          <input name="newPassword" type="password" minlength="4" required>
+        </label>
+        <button class="primary" type="submit">บันทึกรหัสผ่านใหม่</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">P-TECH <strong>SMART</strong></div>
+      <nav id="adminNav" class="nav-list hidden">
+        <button class="nav-item active" data-page="users">ผู้ใช้งาน</button>
+        <button class="nav-item" data-page="registrations">รออนุมัติ</button>
+        <button class="nav-item" data-page="imports">นำเข้า CSV</button>
+        <button class="nav-item" data-page="gateToday">สถานะวันนี้</button>
+        <button class="nav-item" data-page="gateScanner">จุดสแกน</button>
+      </nav>
+      <nav id="gateNav" class="nav-list hidden">
+        <button class="nav-item" data-page="gateScanner">จุดสแกนเข้า-ออก</button>
+      </nav>
+      <button class="nav-item logout" id="logoutButton">ออกจากระบบ</button>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">P-TECH SMART</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div id="userBadge" class="user-badge"></div>
+      </header>
+
+      <section id="memberPage" class="panel hidden">
+        <h3>เข้าสู่ระบบสำเร็จ</h3>
+        <p>Dashboard สำหรับบทบาทนี้จะพัฒนาในขั้นตอนถัดไป</p>
+      </section>
+
+      <section id="usersPage" class="panel hidden">
+        <div class="panel-heading">
+          <div><h3>จัดการผู้ใช้งาน</h3><p>ค้นหา เปิด/ปิดบัญชี และส่งลิงก์รีเซ็ตรหัสผ่าน</p></div>
+          <input id="userSearch" class="search" placeholder="ค้นหาชื่อ Username หรืออีเมล">
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ชื่อ</th><th>Username</th><th>บทบาท</th><th>อีเมล</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="registrationsPage" class="panel hidden">
+        <div class="panel-heading">
+          <div><h3>คำขอลงทะเบียน</h3><p>ตรวจสอบก่อนอนุมัติบัญชีใหม่</p></div>
+          <button class="secondary" id="refreshRegistrations">รีเฟรช</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ผู้สมัคร</th><th>ประเภท</th><th>รหัส</th><th>อีเมล</th><th>ส่งเมื่อ</th><th>พิจารณา</th></tr></thead>
+          <tbody id="registrationsBody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="importsPage" class="panel hidden">
+        <div class="panel-heading">
+          <div><h3>นำเข้าผู้ใช้ด้วย CSV</h3><p>เหมาะสำหรับการสร้างบัญชีเริ่มต้นครั้งละหลายคน</p></div>
+          <button class="secondary" id="downloadTemplate">ดาวน์โหลด Template</button>
+        </div>
+        <div class="upload-box">
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <button class="primary" id="previewCsv">ตรวจสอบไฟล์</button>
+        </div>
+        <div id="importSummary" class="summary hidden"></div>
+        <div id="importPreview" class="table-wrap hidden"><table>
+          <thead><tr><th>แถว</th><th>ชื่อ</th><th>ประเภท</th><th>Username</th><th>ผลตรวจสอบ</th></tr></thead>
+          <tbody id="importBody"></tbody>
+        </table></div>
+        <button id="confirmImport" class="primary hidden">ยืนยันนำเข้าข้อมูล</button>
+      </section>
+
+      <section id="gateTodayPage" class="panel hidden">
+        <div class="panel-heading">
+          <div><h3>สถานะเข้า-ออกวันนี้</h3><p id="gateTodayDate">ข้อมูลประจำวัน</p></div>
+          <button class="secondary" id="refreshGateToday">รีเฟรช</button>
+        </div>
+        <div class="metric-grid">
+          <button class="metric" data-gate-filter="ALL"><span>นักเรียนทั้งหมด</span><strong id="metricTotal">0</strong></button>
+          <button class="metric" data-gate-filter="INSIDE"><span>อยู่ในวิทยาลัย</span><strong id="metricInside">0</strong></button>
+          <button class="metric" data-gate-filter="EXITED"><span>ออกแล้ว</span><strong id="metricExited">0</strong></button>
+          <button class="metric" data-gate-filter="NOT_ARRIVED"><span>ยังมาไม่ถึง</span><strong id="metricNotArrived">0</strong></button>
+          <button class="metric" data-gate-filter="LATE"><span>มาสาย</span><strong id="metricLate">0</strong></button>
+          <button class="metric" data-gate-filter="LEAVE"><span>ลา</span><strong id="metricLeave">0</strong></button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>รหัส</th><th>ชื่อ</th><th>ชั้น/แผนก</th><th>สถานะ</th><th>เข้าครั้งแรก</th><th>รายการล่าสุด</th></tr></thead>
+          <tbody id="gateTodayBody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="gateScannerPage" class="panel gate-panel hidden">
+        <div class="panel-heading">
+          <div><h3 id="gateScannerName">จุดสแกนเข้า-ออก</h3><p>ให้นักเรียนแสดง QR Code บนบัตรต่อหน้ากล้อง</p></div>
+          <span id="cameraState" class="status off">กล้องยังไม่เปิด</span>
+        </div>
+        <div class="scanner-layout">
+          <div class="camera-card">
+            <video id="gateVideo" playsinline muted></video>
+            <div class="scan-frame"></div>
+            <div id="cameraHint" class="camera-hint">กดปุ่มเปิดกล้องเพื่อเริ่มสแกน</div>
+            <button id="startCamera" class="primary camera-button">เปิดกล้อง</button>
+            <input id="qrImageFile" class="hidden" type="file" accept="image/*" capture="environment">
+            <div class="manual-scan">
+              <input id="manualStudentCode" inputmode="numeric" placeholder="หรือกรอกรหัสนักเรียน">
+              <button id="manualLookup" class="secondary">ค้นหา</button>
+              <button id="scanQrImage" class="secondary" type="button">อ่าน QR จากรูป</button>
+            </div>
+          </div>
+          <div id="studentGateCard" class="student-gate-card empty">
+            <div id="studentPlaceholder">
+              <div class="profile-placeholder">P</div>
+              <h3>รอการสแกนบัตร</h3>
+              <p>ข้อมูลนักเรียนจะแสดงที่นี่ก่อนยืนยัน</p>
+            </div>
+            <div id="studentGateDetails" class="hidden">
+              <div id="studentPhotoWrap" class="profile-placeholder large"></div>
+              <h2 id="gateStudentName"></h2>
+              <p id="gateStudentCode"></p>
+              <p id="gateStudentGroup"></p>
+              <div id="gateLatestStatus" class="latest-box"></div>
+              <div class="gate-choice">
+                <button class="choice in" data-gate-type="IN">เข้า</button>
+                <button class="choice out" data-gate-type="OUT">ออก</button>
+              </div>
+              <button id="confirmGate" class="primary confirm-gate" disabled>ยืนยันรายการ</button>
+              <button id="cancelGate" class="link-button">ยกเลิกและสแกนใหม่</button>
+            </div>
+            <div id="gateSuccess" class="gate-success hidden"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>window.INITIAL_RESET_TOKEN = <?!= JSON.stringify(initialResetToken) ?>;</script>
+  <?!= include_('App'); ?>
+</body>
+</html>
